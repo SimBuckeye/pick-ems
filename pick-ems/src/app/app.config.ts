@@ -72,8 +72,12 @@ export const appConfig: ApplicationConfig = {
 initializeApp(firebaseConfig);
 
 function provideSupabase(): Provider {
-  return {
+  const supabaseUrl = import.meta.env.NG_APP_SUPABASE_PROJECT_URL;
+  const supabaseKey = import.meta.env.NG_APP_SUPABASE_ANON_KEY;
+  const client = createClient<Database>(supabaseUrl, supabaseKey)
+  const supabase = {
     provide: SupabaseClient,
-    useValue: createClient<Database>("https://gurlskirvdndaprqtsfa.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1cmxza2lydmRuZGFwcnF0c2ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mjc4MTEyODQsImV4cCI6MjA0MzM4NzI4NH0.3508WoItjRn-zvxjVgIVv4yaoaVJ8I30gio6vSgjFNg")
+    useValue: client
   }
+  return supabase;
 }
