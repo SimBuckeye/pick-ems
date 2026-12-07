@@ -33,7 +33,7 @@ export default class ConfirmComponent implements OnInit {
         if (error) {
             this.error = error.message;
         } else {
-            this.router.navigate(['/']);
+            this.router.navigate(['/auth/reset-password']);
         }
     }
 

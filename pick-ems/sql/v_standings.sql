@@ -27,7 +27,8 @@ select
         else 0
     end as postseason_percentage,
     coalesce(tb.bonus, 0)::smallint as tiebreaker_bonus,
-    t.points as points
+    t.points as points,
+    get_last_week_results_for_picker(picker_id, year) as last_week_results
 from
 (
     select

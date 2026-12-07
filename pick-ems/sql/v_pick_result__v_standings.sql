@@ -63,9 +63,9 @@ with latest_round as (
 ),
 counts as (
   select
-    coalesce(sum((vpr.points = 1 or vpr.points = 2)::int), 0) as wins,
-    coalesce(sum((vpr.is_win = false)::int), 0) as losses,
-    coalesce(sum((vpr.points = 2)::int), 0) as bonus_points,
+    sum(case when vpr.is_win then 1 else 0 end) as wins,
+    sum(case when not vpr.is_win then 1 else 0 end) as losses,
+    sum(case when vpr.points = 2 then 1 else 0 end) as bonus_points,
 	picker_id
   from v_pick_result vpr
   inner join latest_round lr
@@ -88,8 +88,7 @@ select
     picker_text_color,
     picker_background_color,
     picker_id,
-    year,
-	points,
+    t.year,
     b1g_wins,
     b1g_losses,
     case 
@@ -109,7 +108,9 @@ select
         when postseason_wins > 0 or postseason_losses > 0 then postseason_wins::real / (postseason_wins + postseason_losses)::real
         else 0
     end as postseason_percentage,
-	get_last_week_results_for_picker(picker_id, year) as last_week_results
+    coalesce(tb.bonus, 0)::smallint as tiebreaker_bonus,
+    t.points as points,
+    get_last_week_results_for_picker(picker_id, t.year) as last_week_results
 from
 (
     select
@@ -118,7 +119,6 @@ from
         u.background_color as picker_background_color,
         u.id as picker_id,
         pr.year as year,
-		sum(pr.points) as points,
         count(*) filter ( where
             pr.is_win
             and pr.is_b1g
@@ -148,10 +148,13 @@ from
         count(*) filter (where
             pr.is_postseason
             and not pr.is_win
-        ) as postseason_losses
+        ) as postseason_losses,
+        SUM(COALESCE(pr.points, 0)) AS points
     from
         auth_user as u
         left join v_pick_result as pr on u.id = pr.picker_id
     group by nickname, year, u.id
 ) t
-where total_losses > 0 or total_wins > 0;
+left join tiebreaker as tb on t.picker_id = tb.user_id and t.year = tb.year
+where total_losses > 0 or total_wins > 0
+order by year desc, b1g_percentage desc, total_percentage desc

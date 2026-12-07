@@ -1,0 +1,8 @@
+connection string: postgresql://postgres:[YOUR-PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres
+project ref: gurlskirvdndaprqtsfa
+
+set conn="[connection string]"
+supabase db dump --db-url %conn% -f roles.sql --role-only
+supabase db dump --db-url %conn% -f schema.sql
+supabase db dump --db-url %conn% -f data.sql --use-copy --data-only
+
